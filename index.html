@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EduMatch - CBSE School Aggregator | Compare & Discover Schools</title>
+    <!-- Font Awesome Icons & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f4f9ff;
+            color: #1e2a3e;
+            padding: 24px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #0b3b5f, #1b7e8e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #2c5282;
+            margin-top: 8px;
+        }
+
+        /* Filters Panel */
+        .filters-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            margin-bottom: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            border: 1px solid #e2edf2;
+        }
+
+        .filter-group {
+            flex: 1 1 180px;
+            min-width: 140px;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #2b6a8f;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 60px;
+            border: 1px solid #cbd5e0;
+            background: #fff;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: #1b7e8e;
+            box-shadow: 0 0 0 2px rgba(27,126,142,0.2);
+        }
+
+        .search-box {
+            flex: 2 1 260px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            background: #eef2f6;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #1b7e8e;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0e5f6b;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #1b7e8e;
+            color: #1b7e8e;
+        }
+
+        /* School cards grid */
+        .school-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 12px;
+        }
+
+        .school-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #e9f0f3;
+            cursor: pointer;
+        }
+
+        .school-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 28px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            background: #eef4fa;
+            padding: 18px 20px;
+            border-bottom: 2px solid #cde3ed;
+        }
+
+        .school-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f3b4c;
+        }
+
+        .school-pincode {
+            font-size: 0.75rem;
+            color: #2c6e8f;
+            margin-top: 6px;
+        }
+
+        .card-body {
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            border-bottom: 1px dashed #e2edf2;
+            padding-bottom: 6px;
+        }
+
+        .badge {
+            background: #d4f1f4;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #0f5c6b;
+        }
+
+        .compare-check {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .compare-btn {
+            background: none;
+            border: 1px solid #9fb7c9;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            width: 90%;
+            border-radius: 32px;
+            padding: 28px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 24px;
+            top: 20px;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .compare-table td, .compare-table th {
+            border: 1px solid #ddd;
+            padding: 12px;
+            vertical-align: top;
+        }
+
+        .highlight {
+            background: #f0f9fa;
+        }
+
+        @media (max-width: 700px) {
+            .filters-panel {
+                flex-direction: column;
+            }
+            .btn-group {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-school"></i> EduMatch · CBSE School Explorer</h1>
+        <p>Filter, compare & discover schools using mandatory public disclosure data</p>
+    </div>
+
+    <!-- Filters section -->
+    <div class="filters-panel">
+        <div class="filter-group search-box">
+            <label><i class="fas fa-search"></i> School name / city</label>
+            <input type="text" id="searchInput" placeholder="e.g., DAV, Delhi Public ...">
+        </div>
+        <div class="filter-group">
+            <label>Pincode</label>
+            <input type="text" id="pincodeFilter" placeholder="Enter pincode">
+        </div>
+        <div class="filter-group">
+            <label>Radius (km)</label>
+            <select id="radiusKm">
+                <option value="0">Any</option>
+                <option value="5">5 km</option>
+                <option value="10">10 km</option>
+                <option value="20">20 km</option>
+                <option value="50">50 km</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Min Fee (₹)</label>
+            <input type="number" id="minFee" placeholder="Min" value="0">
+        </div>
+        <div class="filter-group">
+            <label>Max Fee (₹)</label>
+            <input type="number" id="maxFee" placeholder="Max" value="200000">
+        </div>
+        <div class="filter-group">
+            <label>Min Class X result %</label>
+            <input type="number" id="minResult" step="1" placeholder="%">
+        </div>
+        <div class="filter-group">
+            <label>Campus area (sq.m) min</label>
+            <input type="number" id="minArea" placeholder="sq.m">
+        </div>
+        <div class="filter-group">
+            <label>Min Teachers</label>
+            <input type="number" id="minTeachers" placeholder="Count">
+        </div>
+        <div class="filter-group">
+            <label>Min Classrooms</label>
+            <input type="number" id="minClassrooms" placeholder="Rooms">
+        </div>
+        <div class="filter-group">
+            <label>Sort by</label>
+            <select id="sortBy">
+                <option value="name">Name A-Z</option>
+                <option value="fee">Fee (low to high)</option>
+                <option value="result">Class 10 result (high to low)</option>
+                <option value="area">Campus area (large first)</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-primary" id="applyFiltersBtn"><i class="fas fa-sliders-h"></i> Apply</button>
+            <button class="btn btn-outline" id="resetFiltersBtn">Reset</button>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 10px 8px 10px 8px;">
+        <h3><i class="fas fa-building"></i> Schools <span id="resultCount"></span></h3>
+        <div><button class="btn btn-outline" id="compareSelectedBtn"><i class="fas fa-chart-line"></i> Compare Selected (max 2)</button></div>
+    </div>
+
+    <div id="schoolGrid" class="school-grid">Loading schools...</div>
+</div>
+
+<!-- Detail Modal -->
+<div id="detailModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" id="closeDetailModal">&times;</span>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<!-- Compare Modal (2 schools) -->
+<div id="compareModal" class="modal">
+    <div class="modal-content" style="max-width: 1000px;">
+        <span class="close-modal" id="closeCompareModal">&times;</span>
+        <h3><i class="fas fa-balance-scale"></i> School Comparison</h3>
+        <div id="compareContent"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- DUMMY SCHOOL DATA (MANDATORY PUBLIC DISCLOSURE FIELDS) ----------
+    const dummySchools = [
+        { id: 1, name: "Delhi Public School - East", pincode: "110001", city: "Delhi", lat: 28.6139, lon: 77.2090, feeAnnual: 85000, class10Result: 96.2, campusArea: 12500, totalTeachers: 78, totalClassrooms: 42, principal: "Dr. Meera Sharma", affiliationNo: "2130051", website: "www.dps east.edu", specialEducator: "Yes", counselor: "Yes", library: "Central Library", labs: "Physics, Chem, CS", toilets: "20 Girls, 20 Boys", fireSafety: "Valid", buildingSafety: "Valid", address: "Sector 12, East Delhi, Pin 110001", resultYear: "2025" },
+        { id: 2, name: "Ryan International School", pincode: "110018", city: "Delhi", lat: 28.6304, lon: 77.0917, feeAnnual: 72000, class10Result: 88.5, campusArea: 8500, totalTeachers: 54, totalClassrooms: 30, principal: "Mr. Anil Kapoor", affiliationNo: "2130088", website: "ryaninternational.edu", specialEducator: "Yes", counselor: "Yes", library: "Digital Library", labs: "Science, Maths", toilets: "15 Girls, 15 Boys", fireSafety: "Valid", buildingSafety: "Valid", address: "Janakpuri, Delhi 110018" },
+        { id: 3, name: "Army Public School", pincode: "110010", city: "Delhi Cantt", lat: 28.5890, lon: 77.1324, feeAnnual: 45000, class10Result: 94.7, campusArea: 23000, totalTeachers: 96, totalClassrooms: 55, principal: "Col. R. S. Rawat", affiliationNo: "2730012", website: "apsdelhi.edu", specialEducator: "Yes", counselor: "Yes", library: "Defence Library", labs: "All subjects", toilets: "30 Girls, 30 Boys", fireSafety: "Valid", buildingSafety: "Valid", address: "Delhi Cantt 110010" },
+        { id: 4, name: "Springfield School", pincode: "201301", city: "Noida", lat: 28.5355, lon: 77.3910, feeAnnual: 68000, class10Result: 91.3, campusArea: 6800, totalTeachers: 48, totalClassrooms: 28, principal: "Ms. Priya Singh", affiliationNo: "2131056", website: "springfieldnoida.edu", specialEducator: "Yes", counselor: "Yes", library: "Well-stocked", labs: "Computer, Bio", toilets: "12 Girls, 12 Boys", fireSafety: "Valid", address: "Sector 62, Noida" },
+        { id: 5, name: "St. Mary's Convent", pincode: "226001", city: "Lucknow", lat: 26.8467, lon: 80.9462, feeAnnual: 54000, class10Result: 93.8, campusArea: 9800, totalTeachers: 61, totalClassrooms: 36, principal: "Sr. Agnes", affiliationNo: "2160092", website: "stmaryslko.edu", specialEducator: "Yes", counselor: "Yes", library: "Convent Library", labs: "Physics, Chem", toilets: "18 Girls, 18 Boys", fireSafety: "Valid", address: "Hazratganj, Lucknow" },
+        { id: 6, name: "Vidya Bharti Academy", pincode: "302001", city: "Jaipur", lat: 26.9124, lon: 75.7873, feeAnnual: 42000, class10Result: 89.9, campusArea: 15000, totalTeachers: 73, totalClassrooms: 44, principal: "Dr. Suresh Mehta", affiliationNo: "1740123", website: "vidyabharti.edu", specialEducator: "Yes", counselor: "Yes", library: "Spacious", labs: "All labs present", toilets: "22 Girls, 22 Boys", fireSafety: "Valid", buildingSafety: "Valid", address: "Civil Lines, Jaipur" },
+        { id: 7, name: "Bharti Public School", pincode: "110075", city: "Delhi", lat: 28.5630, lon: 77.1585, feeAnnual: 93000, class10Result: 97.2, campusArea: 10200, totalTeachers: 84, totalClassrooms: 48, principal: "Ms. Kavita Nair", affiliationNo: "2730811", website: "bhartipublic.edu", specialEducator: "Yes", counselor: "Yes", library: "Digital", labs: "STEM Lab", toilets: "24 each", fireSafety: "Valid", address: "Rohini, Delhi 110075" }
+    ];
+
+    let schools = [...dummySchools];
+    let selectedForCompare = []; // store id's max 2
+
+    // Helper: compute distance between two lat/lon (haversine) for radius filter
+    function getDistanceFromLatLon(lat1, lon1, lat2, lon2) {
+        const R = 6371; // km
+        const dLat = (lat2-lat1) * Math.PI/180;
+        const dLon = (lon2-lon1) * Math.PI/180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
+    }
+
+    // Dummy reference center (default: if pincode not matched, we fallback; but we'll use school's own lat/lon and filter if user inputs pincode + radius)
+    // We'll map pincode approximate coords (from dataset) but for demo, if pincode given, we try to match first school with that pincode to get origin?
+    // Better: maintain pincode mapping of dummy center. For simplicity: we'll treat user pincode -> using delhi central if not predefined, but data has actual coords.
+    // Realistic: user types pincode, we find any school with exact pincode, else no radius filter applied.
+    function getCenterFromPincode(pincode) {
+        const match = schools.find(s => s.pincode === pincode);
+        if (match) return { lat: match.lat, lon: match.lon };
+        return null; // unknown
+    }
+
+    function filterSchools() {
+        let filtered = [...schools];
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+        const pincodeVal = document.getElementById('pincodeFilter').value.trim();
+        const radiusVal = parseInt(document.getElementById('radiusKm').value);
+        const minFee = parseFloat(document.getElementById('minFee').value) || 0;
+        const maxFee = parseFloat(document.getElementById('maxFee').value) || 9999999;
+        const minResult = parseFloat(document.getElementById('minResult').value);
+        const minArea = parseFloat(document.getElementById('minArea').value);
+        const minTeachers = parseFloat(document.getElementById('minTeachers').value);
+        const minClassrooms = parseFloat(document.getElementById('minClassrooms').value);
+
+        // name search
+        if (searchTerm) {
+            filtered = filtered.filter(s => s.name.toLowerCase().includes(searchTerm) || s.city.toLowerCase().includes(searchTerm));
+        }
+
+        // fee
+        filtered = filtered.filter(s => s.feeAnnual >= minFee && s.feeAnnual <= maxFee);
+
+        // result
+        if (!isNaN(minResult)) filtered = filtered.filter(s => s.class10Result >= minResult);
+
+        // area
+        if (!isNaN(minArea)) filtered = filtered.filter(s => s.campusArea >= minArea);
+
+        // teachers & classrooms
+        if (!isNaN(minTeachers)) filtered = filtered.filter(s => s.totalTeachers >= minTeachers);
+        if (!isNaN(minClassrooms)) filtered = filtered.filter(s => s.totalClassrooms >= minClassrooms);
+
+        // pincode + radius filter
+        if (pincodeVal && radiusVal > 0) {
+            const center = getCenterFromPincode(pincodeVal);
+            if (center) {
+                filtered = filtered.filter(school => {
+                    const dist = getDistanceFromLatLon(center.lat, center.lon, school.lat, school.lon);
+                    return dist <= radiusVal;
+                });
+            } else {
+                // fallback: if pincode does not match any school center, then just show schools that have that exact pincode
+                filtered = filtered.filter(s => s.pincode === pincodeVal);
+            }
+        } else if (pincodeVal && radiusVal === 0) {
+            // exact pincode match
+            filtered = filtered.filter(s => s.pincode === pincodeVal);
+        }
+
+        // sorting
+        const sortType = document.getElementById('sortBy').value;
+        if (sortType === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name));
+        else if (sortType === 'fee') filtered.sort((a,b) => a.feeAnnual - b.feeAnnual);
+        else if (sortType === 'result') filtered.sort((a,b) => b.class10Result - a.class10Result);
+        else if (sortType === 'area') filtered.sort((a,b) => b.campusArea - a.campusArea);
+
+        return filtered;
+    }
+
+    function renderSchools() {
+        const filtered = filterSchools();
+        const grid = document.getElementById('schoolGrid');
+        document.getElementById('resultCount').innerText = `(${filtered.length} schools)`;
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px;">🏫 No schools match your criteria</div>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(school => `
+            <div class="school-card" data-id="${school.id}">
+                <div class="card-header">
+                    <div class="school-name">${school.name}</div>
+                    <div class="school-pincode"><i class="fas fa-map-marker-alt"></i> ${school.city} | PIN: ${school.pincode}</div>
+                </div>
+                <div class="card-body">
+                    <div class="info-row"><span>📖 Annual Fee:</span><span><strong>₹${school.feeAnnual.toLocaleString()}</strong></span></div>
+                    <div class="info-row"><span>📊 Class X Result:</span><span>${school.class10Result}%</span></div>
+                    <div class="info-row"><span>📐 Campus area:</span><span>${school.campusArea} sq.m</span></div>
+                    <div class="info-row"><span>👩‍🏫 Teachers:</span><span>${school.totalTeachers}</span></div>
+                    <div class="info-row"><span>🏫 Classrooms:</span><span>${school.totalClassrooms}</span></div>
+                    <div class="badge">Affiliation: ${school.affiliationNo}</div>
+                    <div class="compare-check">
+                        <button class="compare-btn" data-id="${school.id}" data-compare="true"><i class="fas fa-plus-circle"></i> Compare</button>
+                        <button class="view-detail-btn" data-id="${school.id}" style="background:#eef2fa;border:none;border-radius:40px;padding:6px 14px;"><i class="fas fa-info-circle"></i> Details</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // attach event listeners dynamically
+        document.querySelectorAll('.view-detail-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                showSchoolDetail(id);
+            });
+        });
+        document.querySelectorAll('.compare-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                toggleCompare(id);
+            });
+        });
+        // card click also detail
+        document.querySelectorAll('.school-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if(e.target.classList.contains('compare-btn') || e.target.classList.contains('view-detail-btn')) return;
+                const id = parseInt(card.getAttribute('data-id'));
+                showSchoolDetail(id);
+            });
+        });
+    }
+
+    function showSchoolDetail(id) {
+        const school = schools.find(s => s.id === id);
+        if(!school) return;
+        const modal = document.getElementById('detailModal');
+        const content = document.getElementById('detailContent');
+        content.innerHTML = `
+            <h2>${school.name}</h2>
+            <hr>
+            <table style="width:100%; margin-top:16px; border-collapse:collapse;">
+                ${Object.entries({
+                    '🏫 Address': school.address,
+                    '📍 Pincode': school.pincode,
+                    '📞 Principal': school.principal,
+                    '🔢 Affiliation No': school.affiliationNo,
+                    '💰 Annual Fee': `₹${school.feeAnnual.toLocaleString()}`,
+                    '📊 Class X Result (${school.resultYear||'2025'})': `${school.class10Result}%`,
+                    '📐 Campus Area': `${school.campusArea} sq.m`,
+                    '👩‍🏫 Total Teachers': school.totalTeachers,
+                    '🏫 Classrooms': school.totalClassrooms,
+                    '📚 Library': school.library,
+                    '🔬 Labs': school.labs,
+                    '🚻 Toilets (Girls/Boys)': school.toilets,
+                    '🧑‍🏫 Special Educator': school.specialEducator,
+                    '💬 Counsellor': school.counselor,
+                    '🔥 Fire Safety Cert': school.fireSafety || 'Valid',
+                    '🏗 Building Safety': school.buildingSafety || 'Valid',
+                    '🌐 Website': `<a href="#">${school.website}</a>`
+                }).map(([k,v]) => `<tr style="border-bottom:1px solid #eee;"><td style="padding:10px; font-weight:600;">${k}</td><td style="padding:10px;">${v}</td></tr>`).join('')}
+            </table>
+        `;
+        modal.style.display = 'flex';
+    }
+
+    function toggleCompare(id) {
+        if(selectedForCompare.includes(id)) {
+            selectedForCompare = selectedForCompare.filter(i => i !== id);
+            alert(`Removed from comparison`);
+        } else {
+            if(selectedForCompare.length >= 2) {
+                alert('You can compare only 2 schools at a time. Remove one first.');
+                return;
+            }
+            selectedForCompare.push(id);
+            alert(`Added to compare (${selectedForCompare.length}/2). Click "Compare Selected"`);
+        }
+        renderSchools(); // re-render to visually update compare button? but we keep simple, no color indicator. optionally re-render
+    }
+
+    function showCompare() {
+        if(selectedForCompare.length !== 2) {
+            alert('Please select exactly 2 schools to compare.');
+            return;
+        }
+        const schoolA = schools.find(s => s.id === selectedForCompare[0]);
+        const schoolB = schools.find(s => s.id === selectedForCompare[1]);
+        if(!schoolA || !schoolB) return;
+
+        const modal = document.getElementById('compareModal');
+        const content = document.getElementById('compareContent');
+        const fields = [
+            { label: 'School Name', keyA: 'name', keyB: 'name' },
+            { label: 'Fee (Annual)', keyA: 'feeAnnual', keyB: 'feeAnnual', format: v => `₹${v.toLocaleString()}` },
+            { label: 'Class X Result %', keyA: 'class10Result', keyB: 'class10Result', format: v => `${v}%` },
+            { label: 'Campus Area (sq.m)', keyA: 'campusArea', keyB: 'campusArea' },
+            { label: 'Total Teachers', keyA: 'totalTeachers', keyB: 'totalTeachers' },
+            { label: 'Classrooms', keyA: 'totalClassrooms', keyB: 'totalClassrooms' },
+            { label: 'Principal', keyA: 'principal', keyB: 'principal' },
+            { label: 'Special Educator', keyA: 'specialEducator', keyB: 'specialEducator' },
+            { label: 'Counselor', keyA: 'counselor', keyB: 'counselor' },
+            { label: 'Library', keyA: 'library', keyB: 'library' },
+            { label: 'Safety Certificates', keyA: 'fireSafety', keyB: 'fireSafety' },
+            { label: 'Pincode', keyA: 'pincode', keyB: 'pincode' }
+        ];
+        content.innerHTML = `
+            <table class="compare-table">
+                <tr><th>Parameter</th><th>${schoolA.name}</th><th>${schoolB.name}</th></tr>
+                ${fields.map(f => {
+                    let valA = schoolA[f.keyA];
+                    let valB = schoolB[f.keyB];
+                    if(f.format) { valA = f.format(valA); valB = f.format(valB); }
+                    return `<tr><td>${f.label}</td><td>${valA ?? 'NA'}</td><td>${valB ?? 'NA'}</td></tr>`;
+                }).join('')}
+            </table>
+            <div style="margin-top:20px; text-align:center"><button class="btn btn-outline" id="clearCompareBtn">Clear Comparison</button></div>
+        `;
+        modal.style.display = 'flex';
+        document.getElementById('clearCompareBtn')?.addEventListener('click', () => {
+            selectedForCompare = [];
+            renderSchools();
+            modal.style.display = 'none';
+        });
+    }
+
+    // reset filters
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('pincodeFilter').value = '';
+        document.getElementById('radiusKm').value = '0';
+        document.getElementById('minFee').value = '0';
+        document.getElementById('maxFee').value = '200000';
+        document.getElementById('minResult').value = '';
+        document.getElementById('minArea').value = '';
+        document.getElementById('minTeachers').value = '';
+        document.getElementById('minClassrooms').value = '';
+        document.getElementById('sortBy').value = 'name';
+        renderSchools();
+    }
+
+    // event listeners
+    document.getElementById('applyFiltersBtn').addEventListener('click', renderSchools);
+    document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+    document.getElementById('compareSelectedBtn').addEventListener('click', showCompare);
+    document.getElementById('closeDetailModal').addEventListener('click', () => document.getElementById('detailModal').style.display = 'none');
+    document.getElementById('closeCompareModal').addEventListener('click', () => document.getElementById('compareModal').style.display = 'none');
+    window.onclick = (e) => {
+        if(e.target === document.getElementById('detailModal')) document.getElementById('detailModal').style.display = 'none';
+        if(e.target === document.getElementById('compareModal')) document.getElementById('compareModal').style.display = 'none';
+    };
+
+    // initial render
+    renderSchools();
+</script>
+</body>
+</html>
